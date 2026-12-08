@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenaire — Canva-Style AI Logo Maker & Brand Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@500;700&family=Montserrat:wght@600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- jsPDF for real PDF exports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #e2e8f0;
+      --accent-primary: #059669;
+      --accent-secondary: #0d9488;
+      --accent-gradient: linear-gradient(135deg, #059669 0%, #0d9488 50%, #10b981 100%);
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --hero-glow: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Theme 1: Emerald Mint (Canva-inspired vibrant teal/emerald & clean white) */
+    [data-theme="emerald"] {
+      --bg-main: #f6fbf9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ecfdf5;
+      --text-primary: #064e3b;
+      --text-secondary: #374151;
+      --border-color: #d1fae5;
+      --accent-primary: #059669;
+      --accent-secondary: #0891b2;
+      --accent-gradient: linear-gradient(135deg, #059669 0%, #0d9488 55%, #06b6d4 100%);
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --hero-glow: rgba(16, 185, 129, 0.28);
+    }
+
+    /* Theme 2: Midnight Neon (Sleek dark mode with electric violet & cyan) */
+    [data-theme="midnight"] {
+      --bg-main: #09090f;
+      --bg-surface: #13131f;
+      --bg-subtle: #1c1c2e;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #27273f;
+      --accent-primary: #8b5cf6;
+      --accent-secondary: #06b6d4;
+      --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #06b6d4 100%);
+      --accent-soft: rgba(139, 92, 246, 0.18);
+      --hero-glow: rgba(139, 92, 246, 0.35);
+    }
+
+    /* Theme 3: Sunset Coral (Warm cream with vibrant coral & amber gradients) */
+    [data-theme="sunset"] {
+      --bg-main: #fffaf5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #fff1e6;
+      --text-primary: #2d1610;
+      --text-secondary: #6b443a;
+      --border-color: #fed7aa;
+      --accent-primary: #f97316;
+      --accent-secondary: #e11d48;
+      --accent-gradient: linear-gradient(135deg, #f97316 0%, #fb7185 55%, #f59e0b 100%);
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --hero-glow: rgba(251, 113, 133, 0.28);
+    }
+
+    /* Theme 4: Royal Cobalt (Crisp slate with deep royal blue & gold accents) */
+    [data-theme="cobalt"] {
+      --bg-main: #f3f6fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e6eefc;
+      --text-primary: #0f1e42;
+      --text-secondary: #43557a;
+      --border-color: #cbd8f5;
+      --accent-primary: #2563eb;
+      --accent-secondary: #d97706;
+      --accent-gradient: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 65%, #f59e0b 100%);
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --hero-glow: rgba(37, 99, 235, 0.25);
+    }
+
+    /* Theme 5: Obsidian Gold (Luxury charcoal dark theme with champagne gold) */
+    [data-theme="obsidian"] {
+      --bg-main: #0c0b09;
+      --bg-surface: #171512;
+      --bg-subtle: #221f1a;
+      --text-primary: #faf6ee;
+      --text-secondary: #a89f91;
+      --border-color: #332e26;
+      --accent-primary: #eab308;
+      --accent-secondary: #d97706;
+      --accent-gradient: linear-gradient(135deg, #ca8a04 0%, #facc15 50%, #b45309 100%);
+      --accent-soft: rgba(234, 179, 8, 0.16);
+      --hero-glow: rgba(234, 179, 8, 0.28);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+    }
+
+    .theme-border {
+      border-color: var(--border-color);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .theme-accent-bg {
+      background: var(--accent-gradient);
+      color: #ffffff;
+    }
+
+    .theme-accent-text {
+      color: var(--accent-primary);
+    }
+
+    .theme-accent-soft {
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    /* Dynamic Animated Studio Workspace Background (No Static Background in Editor Timeline) */
+    .dynamic-workspace-bg {
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 20% 20%, var(--hero-glow), transparent 40%),
+        radial-gradient(circle at 80% 80%, var(--accent-soft), transparent 45%),
+        radial-gradient(var(--border-color) 1.25px, transparent 1.25px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      animation: ambientShift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientShift {
+      0% { background-position: 0% 0%, 100% 100%, 0 0; }
+      100% { background-position: 100% 20%, 0% 80%, 24px 24px; }
+    }
+
+    /* Transparent Checkerboard for Logo Artboard */
+    .checkerboard-artboard {
+      background-image:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.16) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.16) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.16) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    /* Canvas Selection Box & Handles */
+    .canvas-item-selected {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+    .resize-handle {
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border: 2px solid var(--accent-primary);
+      border-radius: 9999px;
+      position: absolute;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .rotate-handle {
+      width: 22px;
+      height: 22px;
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-radius: 9999px;
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      cursor: grab;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    /* Hero Slide Transition */
+    .hero-slide {
+      transition: opacity 0.8s ease-in-out, transform 1.1s ease-out;
+    }
+  </style>
+</head>
+<body data-theme="emerald" class="antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       TOP GLOBAL NAVIGATION BAR (Shared across Home & Editor)
+  ====================================================================== -->
+  <header class="sticky top-0 z-50 theme-surface border-b backdrop-blur-md bg-opacity-95 transition-colors">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Sidebar Toggle + Brand Logo -->
+      <div class="flex items-center gap-3">
+        <button id="sidebar-toggle-btn" onclick="toggleMainSidebar()" class="p-2.5 rounded-xl hover:opacity-80 theme-subtle transition" title="Toggle Menu">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+
+        <div onclick="switchAppView('home')" class="flex items-center gap-2.5 cursor-pointer group">
+          <div class="w-9 h-9 rounded-xl theme-accent-bg flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 2L3 7l9 5 9-5-9-5z" />
+              <path d="M3 17l9 5 9-5" />
+              <path d="M3 12l9 5 9-5" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-extrabold text-xl tracking-tight">Greenaire</span>
+            <span class="hidden sm:inline-block ml-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full theme-accent-soft">Studio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Editor Project Title (Visible only in Editor mode) -->
+      <div id="editor-header-controls" class="hidden flex-1 max-w-xl items-center justify-center gap-2">
+        <button onclick="switchAppView('home')" class="px-3 py-1.5 rounded-xl theme-subtle text-xs font-semibold hover:opacity-80 flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hidden md:inline">Templates</span>
+        </button>
+        <div class="h-5 w-[1px] theme-border border-r"></div>
+        <button onclick="undoCanvas()" id="btn-undo" class="p-2 rounded-xl hover:opacity-75 theme-subtle text-xs" title="Undo (Ctrl+Z)">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button onclick="redoCanvas()" id="btn-redo" class="p-2 rounded-xl hover:opacity-75 theme-subtle text-xs" title="Redo (Ctrl+Y)">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <input id="project-title-input" type="text" value="Greenaire Brand Logo" class="px-3 py-1.5 rounded-xl theme-subtle border theme-border text-xs sm:text-sm font-semibold w-36 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+
+      <!-- Right: 5-Theme Switcher Toggle + Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 5-Theme Switcher Pill -->
+        <div class="flex items-center gap-1 p-1 rounded-2xl theme-subtle border theme-border" title="Switch between 5 Studio Themes">
+          <button onclick="setTheme('emerald')" data-theme-btn="emerald" class="theme-dot w-6 h-6 rounded-xl flex items-center justify-center transition transform hover:scale-110 ring-2 ring-offset-1 ring-emerald-500" style="background: linear-gradient(135deg,#059669,#06b6d4);" title="1. Emerald Mint">
+            <span class="sr-only">Emerald Mint</span>
+          </button>
+          <button onclick="setTheme('midnight')" data-theme-btn="midnight" class="theme-dot w-6 h-6 rounded-xl flex items-center justify-center transition transform hover:scale-110 opacity-75" style="background: linear-gradient(135deg,#7c3aed,#06b6d4);" title="2. Midnight Neon">
+            <span class="sr-only">Midnight Neon</span>
+          </button>
+          <button onclick="setTheme('sunset')" data-theme-btn="sunset" class="theme-dot w-6 h-6 rounded-xl flex items-center justify-center transition transform hover:scale-110 opacity-75" style="background: linear-gradient(135deg,#f97316,#e11d48);" title="3. Sunset Coral">
+            <span class="sr-only">Sunset Coral</span>
+          </button>
+          <button onclick="setTheme('cobalt')" data-theme-btn="cobalt" class="theme-dot w-6 h-6 rounded-xl flex items-center justify-center transition transform hover:scale-110 opacity-75" style="background: linear-gradient(135deg,#1d4ed8,#f59e0b);" title="4. Royal Cobalt">
+            <span class="sr-only">Royal Cobalt</span>
+          </button>
+          <button onclick="setTheme('obsidian')" data-theme-btn="obsidian" class="theme-dot w-6 h-6 rounded-xl flex items-center justify-center transition transform hover:scale-110 opacity-75" style="background: linear-gradient(135deg,#1c1917,#eab308);" title="5. Obsidian Gold">
+            <span class="sr-only">Obsidian Gold</span>
+          </button>
+          <button onclick="cycleNextTheme()" class="hidden md:flex items-center gap-1 px-2 py-1 text-[11px] font-bold rounded-xl hover:opacity-80" title="Cycle Next Theme">
+            <i class="fa-solid fa-palette theme-accent-text"></i>
+            <span id="current-theme-label">Emerald</span>
+          </button>
+        </div>
+
+        <!-- Home CTA Button -->
+        <button id="nav-create-btn" onclick="openEditorWithBlank()" class="theme-accent-bg px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Create Logo</span>
+        </button>
+
+        <!-- Editor Multi-Format Export Dropdown (Visible in Editor Mode) -->
+        <div id="editor-export-wrapper" class="hidden relative">
+          <button onclick="toggleExportMenu()" class="theme-accent-bg px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition flex items-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            <span>Export</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+
+          <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-2xl theme-surface border theme-border shadow-2xl p-2 z-50">
+            <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider theme-text-secondary">Download Logo As</div>
+            <button onclick="exportLogo('png')" class="w-full text-left px-3 py-2.5 rounded-xl hover:opacity-85 theme-subtle mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-2.5"><i class="fa-regular fa-image text-emerald-500 text-sm"></i> PNG Image (Transparent)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">HD</span>
+            </button>
+            <button onclick="exportLogo('jpeg')" class="w-full text-left px-3 py-2.5 rounded-xl hover:opacity-85 theme-subtle mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-image text-blue-500 text-sm"></i> JPEG Image (High Res)</span>
+              <span class="text-[10px] theme-text-secondary">JPG</span>
+            </button>
+            <button onclick="exportLogo('pdf')" class="w-full text-left px-3 py-2.5 rounded-xl hover:opacity-85 theme-subtle mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i> PDF Vector Sheet</span>
+              <span class="text-[10px] theme-text-secondary">PRINT</span>
+            </button>
+            <button onclick="exportLogo('text')" class="w-full text-left px-3 py-2.5 rounded-xl hover:opacity-85 theme-subtle mb-1 flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-code text-amber-500 text-sm"></i> Text & SVG Markup (.txt)</span>
+              <span class="text-[10px] theme-text-secondary">TXT</span>
+            </button>
+            <button onclick="exportLogo('json')" class="w-full text-left px-3 py-2.5 rounded-xl hover:opacity-85 theme-subtle flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-brackets-curly text-purple-500 text-sm"></i> JSON Project File</span>
+              <span class="text-[10px] theme-text-secondary">JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: CANVA-STYLE LANDING HOMEPAGE + LEFT SIDEBAR MENU
+  ====================================================================== -->
+  <div id="home-view" class="flex min-h-[calc(100vh-4rem)]">
+    <!-- Collapsible Left Canva-Style Navigation Sidebar -->
+    <aside id="main-sidebar" class="w-64 shrink-0 theme-surface border-r theme-border p-4 flex flex-col justify-between transition-all duration-300 z-40">
+      <div class="space-y-1.5">
+        <button onclick="openEditorWithBlank()" class="w-full theme-accent-bg py-3 px-4 rounded-2xl font-bold text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2 mb-4">
+          <i class="fa-solid fa-plus"></i>
+          <span>Make Logo in 1 Min</span>
+        </button>
+
+        <div class="text-[11px] font-bold uppercase tracking-wider theme-text-secondary px-3 pt-2 pb-1">Workspace</div>
+        <button onclick="scrollToHomeSection('hero-section')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold theme-accent-soft transition">
+          <i class="fa-solid fa-house w-4 text-center"></i>
+          <span>Home</span>
+        </button>
+        <button onclick="scrollToHomeSection('templates-section')" class="sidebar-nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 theme-subtle transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-shapes w-4 text-center"></i> Logo Templates</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-accent-soft">1,000+</span>
+        </button>
+        <button onclick="openEditorTab('ai')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 transition">
+          <i class="fa-solid fa-robot w-4 text-center theme-accent-text"></i>
+          <span>AI Logo Chat</span>
+        </button>
+        <button onclick="openEditorTab('uploads')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 transition">
+          <i class="fa-solid fa-cloud-arrow-up w-4 text-center"></i>
+          <span>Upload Brand Assets</span>
+        </button>
+        <button onclick="scrollToHomeSection('video-section')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 transition">
+          <i class="fa-solid fa-circle-play w-4 text-center"></i>
+          <span>1-Minute Studio Tour</span>
+        </button>
+
+        <div class="text-[11px] font-bold uppercase tracking-wider theme-text-secondary px-3 pt-5 pb-1">Community & Help</div>
+        <button onclick="scrollToHomeSection('faq-section')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 transition">
+          <i class="fa-solid fa-circle-question w-4 text-center"></i>
+          <span>Frequently Asked Questions</span>
+        </button>
+        <button onclick="scrollToHomeSection('suggestions-section')" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80 transition">
+          <i class="fa-solid fa-lightbulb w-4 text-center text-amber-500"></i>
+          <span>Give Suggestions & Tips</span>
+        </button>
+      </div>
+
+      <!-- Bottom Quick AI Prompt Card in Sidebar -->
+      <div class="mt-6 p-4 rounded-2xl theme-subtle border theme-border">
+        <div class="flex items-center gap-2 text-xs font-bold mb-1">
+          <i class="fa-solid fa-sparkles theme-accent-text"></i>
+          <span>AI Brand Generator</span>
+        </div>
+        <p class="text-xs theme-text-secondary mb-3 leading-relaxed">Describe your company & let Greenaire AI craft a vector logo in seconds.</p>
+        <button onclick="openEditorTab('ai')" class="w-full py-2 rounded-xl theme-surface border theme-border text-xs font-bold hover:opacity-90 transition">
+          Launch AI Chat →
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Homepage Scrollable Content -->
+    <main class="flex-1 overflow-y-auto">
+      <!-- 1. HERO SECTION: Canva-Style Banner + Search + 5-Image Auto-Sliding Girl with Laptop Showcase -->
+      <section id="hero-section" class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-10">
+        <div class="relative rounded-3xl overflow-hidden theme-surface border theme-border shadow-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <!-- Left Hero Copy & Search -->
+            <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 z-10">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full theme-accent-soft text-xs font-bold mb-5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>1,000+ Ready Stock Templates • AI Logo Chat • Instant Export</span>
+              </div>
+
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.12] mb-4">
+                Design a Stunning Brand Logo in <span class="bg-clip-text text-transparent" style="background-image: var(--accent-gradient);">Under 1 Minute.</span>
+              </h1>
+
+              <p class="text-sm sm:text-base theme-text-secondary max-w-xl mb-7 leading-relaxed">
+                Explore 1,000+ customizable vector templates across every industry, generate bespoke emblems with AI Chat, drag & drop your uploads, and export in PNG, JPEG, PDF, Text & JSON.
+              </p>
+
+              <!-- Search Bar -->
+              <div class="flex flex-col sm:flex-row gap-2.5 max-w-xl mb-6">
+                <div class="relative flex-1">
+                  <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 theme-text-secondary text-sm"></i>
+                  <input id="hero-search-input" type="text" placeholder="Search 1,000+ logos (e.g., Eco, Tech, Cafe, Luxury, Minimal)..." onkeyup="handleHeroSearch(event)" class="w-full pl-11 pr-4 py-3.5 rounded-2xl theme-subtle border theme-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <button onclick="triggerHeroSearch()" class="theme-accent-bg px-6 py-3.5 rounded-2xl font-bold text-sm shadow-lg hover:opacity-95 transition whitespace-nowrap">
+                  Search Logos
+                </button>
+              </div>
+
+              <!-- Quick Category Chips -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="theme-text-secondary font-semibold">Popular:</span>
+                <button onclick="quickFilterCategory('Eco & Nature')" class="px-3 py-1.5 rounded-xl theme-subtle hover:opacity-80 font-semibold transition">🌿 Eco & Nature</button>
+                <button onclick="quickFilterCategory('Tech & AI')" class="px-3 py-1.5 rounded-xl theme-subtle hover:opacity-80 font-semibold transition">⚡ Tech & AI</button>
+                <button onclick="quickFilterCategory('Food & Cafe')" class="px-3 py-1.5 rounded-xl theme-subtle hover:opacity-80 font-semibold transition">☕ Food & Cafe</button>
+                <button onclick="quickFilterCategory('Fashion & Beauty')" class="px-3 py-1.5 rounded-xl theme-subtle hover:opacity-80 font-semibold transition">✨ Fashion</button>
+              </div>
+            </div>
+
+            <!-- Right Hero: 5-Image Auto-Changing Slideshow (Girl with Laptops / Creative Designer) -->
+            <div class="lg:col-span-5 relative h-[340px] sm:h-[430px] lg:h-[490px] w-full overflow-hidden bg-slate-900">
+              <div id="hero-carousel-slides" class="relative w-full h-full">
+                <!-- Slide 1 -->
+                <div class="hero-slide absolute inset-0 opacity-100 scale-100" data-slide="0">
+                  <img src="https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=1000" onerror="this.src='https://placehold.co/800x600/059669/ffffff?text=Creative+Designer+Studio'" alt="Creative woman designing logo on laptop" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-12 left-5 right-5 text-white">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 text-[11px] font-bold uppercase">01 / 05 • Brand Identity</span>
+                    <p class="text-sm font-bold mt-1.5">Craft expressive logos from your laptop anywhere.</p>
+                  </div>
+                </div>
+                <!-- Slide 2 -->
+                <div class="hero-slide absolute inset-0 opacity-0 scale-105 pointer-events-none" data-slide="1">
+                  <img src="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1000" onerror="this.src='https://placehold.co/800x600/0d9488/ffffff?text=Startup+Brand+Design'" alt="Female founder working with laptop on brand kit" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-12 left-5 right-5 text-white">
+                    <span class="px-2.5 py-1 rounded-lg bg-teal-500/90 text-[11px] font-bold uppercase">02 / 05 • AI Powered</span>
+                    <p class="text-sm font-bold mt-1.5">Generate instant vector concepts with Greenaire AI Chat.</p>
+                  </div>
+                </div>
+                <!-- Slide 3 -->
+                <div class="hero-slide absolute inset-0 opacity-0 scale-105 pointer-events-none" data-slide="2">
+                  <img src="https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&w=1000" onerror="this.src='https://placehold.co/800x600/7c3aed/ffffff?text=Modern+Graphic+Studio'" alt="Young woman working on laptop in modern studio" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-12 left-5 right-5 text-white">
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/90 text-[11px] font-bold uppercase">03 / 05 • 1,000+ Stock</span>
+                    <p class="text-sm font-bold mt-1.5">Every category covered — from Tech startups to Artisan cafes.</p>
+                  </div>
+                </div>
+                <!-- Slide 4 -->
+                <div class="hero-slide absolute inset-0 opacity-0 scale-105 pointer-events-none" data-slide="3">
+                  <img src="https://images.pexels.com/photos/3756679/pexels-photo-3756679.jpeg?auto=compress&cs=tinysrgb&w=1000" onerror="this.src='https://placehold.co/800x600/f97316/ffffff?text=Drag+and+Drop+Editor'" alt="Smiling woman with laptop creating digital graphics" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-12 left-5 right-5 text-white">
+                    <span class="px-2.5 py-1 rounded-lg bg-orange-500/90 text-[11px] font-bold uppercase">04 / 05 • Drag & Drop</span>
+                    <p class="text-sm font-bold mt-1.5">Upload custom SVGs, resize layers & fine-tune typography.</p>
+                  </div>
+                </div>
+                <!-- Slide 5 -->
+                <div class="hero-slide absolute inset-0 opacity-0 scale-105 pointer-events-none" data-slide="4">
+                  <img src="https://images.pexels.com/photos/4050315/pexels-photo-4050315.jpeg?auto=compress&cs=tinysrgb&w=1000" onerror="this.src='https://placehold.co/800x600/2563eb/ffffff?text=Multi+Format+Export'" alt="Woman working with laptop at cozy creative desk" class="w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-12 left-5 right-5 text-white">
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-500/90 text-[11px] font-bold uppercase">05 / 05 • Export Anywhere</span>
+                    <p class="text-sm font-bold mt-1.5">One-click download in PNG, JPEG, PDF, Text & JSON.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Carousel Controls & Dots -->
+              <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between z-20">
+                <div class="flex items-center gap-1.5" id="hero-carousel-dots">
+                  <button onclick="goToHeroSlide(0)" class="w-6 h-2 rounded-full bg-white transition-all"></button>
+                  <button onclick="goToHeroSlide(1)" class="w-2 h-2 rounded-full bg-white/50 transition-all"></button>
+                  <button onclick="goToHeroSlide(2)" class="w-2 h-2 rounded-full bg-white/50 transition-all"></button>
+                  <button onclick="goToHeroSlide(3)" class="w-2 h-2 rounded-full bg-white/50 transition-all"></button>
+                  <button onclick="goToHeroSlide(4)" class="w-2 h-2 rounded-full bg-white/50 transition-all"></button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="prevHeroSlide()" class="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm text-xs">
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button onclick="nextHeroSlide()" class="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm text-xs">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 1,000+ STOCK LOGO TEMPLATES CATALOG SECTION -->
+      <section id="templates-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider theme-accent-text mb-1">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>Complete Category Platform</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              1,000+ Stock Logo Templates
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span id="template-count-badge" class="text-xs font-bold px-3.5 py-2 rounded-xl theme-subtle border theme-border">
+              Showing 24 of 1,000 templates
+            </span>
+            <button onclick="openEditorTab('ai')" class="px-4 py-2 rounded-xl theme-accent-soft text-xs font-bold hover:opacity-85 transition flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Custom with AI
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Templates Grid -->
+        <div id="templates-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <!-- Dynamically populated from 1,000 stock templates -->
+        </div>
+
+        <!-- Load More / Pagination Controls -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="load-more-templates-btn" onclick="loadMoreTemplates()" class="px-6 py-3 rounded-2xl theme-surface border theme-border font-bold text-sm shadow-sm hover:opacity-90 transition flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle theme-accent-text"></i>
+            <span>Load More Templates (1,000 Total in Stock)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. VIDEO SHOWCASE SECTION (Curated Royalty-Free Creative Studio Footage from Pexels/Pixabay) -->
+      <section id="video-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+        <div class="rounded-3xl theme-surface border theme-border p-6 sm:p-10 shadow-lg">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5 space-y-4">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-accent-soft text-xs font-bold">
+                <i class="fa-solid fa-video"></i> 60-Second Workflow
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                From Blank Canvas to Complete Brand Kit in 60 Seconds
+              </h2>
+              <p class="text-sm theme-text-secondary leading-relaxed">
+                Watch how creators, founders, and freelancers use Greenaire’s drag-and-drop canvas, dynamic theme engine, and AI Logo Chat to craft agency-grade logos without any design experience.
+              </p>
+              <ul class="space-y-2.5 text-xs sm:text-sm font-medium pt-1">
+                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> 1,000+ editable vector templates in stock</li>
+                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> Real-time AI Logo Chat generator</li>
+                <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> Instant export to PNG, JPEG, PDF, Text & JSON</li>
+              </ul>
+              <div class="pt-2">
+                <button onclick="openEditorWithBlank()" class="theme-accent-bg px-6 py-3 rounded-2xl font-bold text-sm shadow-md hover:opacity-95 transition">
+                  Start Designing Now →
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="relative rounded-2xl overflow-hidden shadow-2xl border theme-border bg-slate-950 aspect-video group">
+                <video id="studio-showcase-video" class="w-full h-full object-cover" autoplay muted loop playsinline controls poster="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1200">
+                  <source src="https://videos.pexels.com/video-files/3209828/3209828-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+                  <source src="https://cdn.pixabay.com/video/2020/05/25/40130-424930032_large.mp4" type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+                <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 pointer-events-none">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                  <span>Greenaire Creative Studio Footage</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FREQUENTLY ASKED QUESTIONS (FAQ) & GIVE SUGGESTIONS / TIPS HUB -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-8 py-8 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- FAQ Column -->
+          <div id="faq-section" class="lg:col-span-6 rounded-3xl theme-surface border theme-border p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider theme-accent-text mb-1">
+              <i class="fa-solid fa-circle-question"></i>
+              <span>Help Center</span>
+            </div>
+            <h2 class="text-2xl font-extrabold mb-2">Frequently Asked Questions</h2>
+            <p class="text-xs sm:text-sm theme-text-secondary mb-6">Everything you need to know about creating, editing, and exporting your Greenaire logos.</p>
+
+            <div class="space-y-3" id="faq-accordion">
+              <!-- FAQ Item 1 -->
+              <div class="rounded-2xl theme-subtle border theme-border overflow-hidden">
+                <button onclick="toggleFaq(0)" class="w-full px-4 py-3.5 text-left font-bold text-sm flex items-center justify-between gap-2">
+                  <span>1. Are all 1,000+ logo templates free to edit and export?</span>
+                  <i id="faq-icon-0" class="fa-solid fa-chevron-down text-xs transition-transform rotate-180"></i>
+                </button>
+                <div id="faq-body-0" class="px-4 pb-4 text-xs sm:text-sm theme-text-secondary leading-relaxed">
+                  Yes! Every single one of the 1,000+ templates in Greenaire is 100% customizable in our drag-and-drop studio and ready for commercial or personal branding.
+                </div>
+              </div>
+
+              <!-- FAQ Item 2 -->
+              <div class="rounded-2xl theme-subtle border theme-border overflow-hidden">
+                <button onclick="toggleFaq(1)" class="w-full px-4 py-3.5 text-left font-bold text-sm flex items-center justify-between gap-2">
+                  <span>2. Which file formats can I export my finished logo in?</span>
+                  <i id="faq-icon-1" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                </button>
+                <div id="faq-body-1" class="hidden px-4 pb-4 text-xs sm:text-sm theme-text-secondary leading-relaxed">
+                  Greenaire supports 5 instant export formats directly from the top toolbar: High-Definition Transparent <strong>PNG</strong>, <strong>JPEG</strong>, Print-Ready <strong>PDF</strong>, <strong>Text/SVG Markup (.txt)</strong>, and editable <strong>JSON</strong> project files.
+                </div>
+              </div>
+
+              <!-- FAQ Item 3 -->
+              <div class="rounded-2xl theme-subtle border theme-border overflow-hidden">
+                <button onclick="toggleFaq(2)" class="w-full px-4 py-3.5 text-left font-bold text-sm flex items-center justify-between gap-2">
+                  <span>3. How does the AI Logo Chat System work?</span>
+                  <i id="faq-icon-2" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                </button>
+                <div id="faq-body-2" class="hidden px-4 pb-4 text-xs sm:text-sm theme-text-secondary leading-relaxed">
+                  Open the <strong>AI Logo Chat</strong> tab inside the editor sidebar and describe your brand (e.g., <em>"Create a modern emerald leaf tech logo called Greenaire"</em>). The AI builds a layered, fully editable composition straight onto your canvas.
+                </div>
+              </div>
+
+              <!-- FAQ Item 4 -->
+              <div class="rounded-2xl theme-subtle border theme-border overflow-hidden">
+                <button onclick="toggleFaq(3)" class="w-full px-4 py-3.5 text-left font-bold text-sm flex items-center justify-between gap-2">
+                  <span>4. Can I upload my own icons, sketches, or brand photos?</span>
+                  <i id="faq-icon-3" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+                </button>
+                <div id="faq-body-3" class="hidden px-4 pb-4 text-xs sm:text-sm theme-text-secondary leading-relaxed">
+                  Absolutely. Click <strong>Uploads</strong> in the sidebar to upload PNG, JPG, WebP, or SVG files from your device, then drag, resize, and layer them alongside text and vector shapes.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Give Suggestions & Feature Tips Column -->
+          <div id="suggestions-section" class="lg:col-span-6 rounded-3xl theme-surface border theme-border p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500 mb-1">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>Co-Build Greenaire</span>
+            </div>
+            <h2 class="text-2xl font-extrabold mb-2">Give Your Suggestions & Tips</h2>
+            <p class="text-xs sm:text-sm theme-text-secondary mb-5">Have an idea to make Greenaire faster, smarter, or more efficient? Share your feature tips with our product studio!</p>
+
+            <form onsubmit="submitSuggestionForm(event)" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">Your Name</label>
+                  <input id="suggestion-name" type="text" required placeholder="e.g., Sarah Jenkins" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Upgrade Category</label>
+                  <select id="suggestion-category" class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="AI Logo Chat">AI Logo Chat Enhancement</option>
+                    <option value="Editor Speed & UX">Editor Speed & Workflow Tip</option>
+                    <option value="New Logo Category">New Stock Template Category</option>
+                    <option value="Export & Formats">Export & File Format Upgrade</option>
+                    <option value="Theme & UI">Theme & Visual Design</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1">Your Suggestion / Efficiency Tip</label>
+                <textarea id="suggestion-text" rows="3" required placeholder="Tell us what feature or shortcut would make your logo design workflow 10x faster..." class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border theme-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+
+              <button type="submit" class="w-full theme-accent-bg py-3 rounded-2xl font-bold text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Submit Suggestion & Tip</span>
+              </button>
+            </form>
+
+            <!-- Live Community Feature Tips Feed -->
+            <div class="mt-6 pt-5 border-t theme-border">
+              <div class="text-xs font-bold uppercase tracking-wider theme-text-secondary mb-3">Recent Community Feature Tips</div>
+              <div id="suggestions-list" class="space-y-2.5 max-h-40 overflow-y-auto pr-1">
+                <div class="p-3 rounded-xl theme-subtle border theme-border flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold">Ayesha R.</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full theme-accent-soft font-bold">AI Logo Chat</span>
+                    </div>
+                    <p class="text-xs theme-text-secondary mt-1">Add one-click color palette remix inside the AI Logo Chat responses!</p>
+                  </div>
+                  <button onclick="upvoteSuggestion(this)" class="px-2.5 py-1 rounded-lg theme-surface border theme-border text-xs font-bold hover:opacity-80 shrink-0">
+                    ▲ <span>24</span>
+                  </button>
+                </div>
+                <div class="p-3 rounded-xl theme-subtle border theme-border flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold">Liam Chen</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full theme-accent-soft font-bold">Editor Speed & UX</span>
+                    </div>
+                    <p class="text-xs theme-text-secondary mt-1">Keyboard arrow nudge & quick duplicate layer shortcut in the bottom timeline bar.</p>
+                  </div>
+                  <button onclick="upvoteSuggestion(this)" class="px-2.5 py-1 rounded-lg theme-surface border theme-border text-xs font-bold hover:opacity-80 shrink-0">
+                    ▲ <span>19</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 2: CANVA-CLONE DRAG-AND-DROP LOGO EDITOR WORKSPACE
+  ====================================================================== -->
+  <div id="editor-view" class="hidden h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-hidden">
+    <!-- Left Canva-Style Vertical Icon Rail + Expandable Drawer -->
+    <div class="flex shrink-0 theme-surface border-b lg:border-b-0 lg:border-r theme-border z-30">
+      <!-- Narrow Tool Rail -->
+      <div class="w-full lg:w-[74px] flex lg:flex-col items-center justify-around lg:justify-start gap-1 py-2 lg:py-4 px-2 border-b lg:border-b-0 lg:border-r theme-border">
+        <button onclick="selectEditorDrawer('templates')" data-drawer-btn="templates" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-bold theme-accent-soft transition">
+          <i class="fa-solid fa-shapes text-base mb-1"></i>
+          <span>Stock</span>
+        </button>
+        <button onclick="selectEditorDrawer('ai')" data-drawer-btn="ai" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-semibold hover:opacity-80 transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-base mb-1 theme-accent-text"></i>
+          <span>AI Chat</span>
+        </button>
+        <button onclick="selectEditorDrawer('elements')" data-drawer-btn="elements" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-semibold hover:opacity-80 transition">
+          <i class="fa-solid fa-icons text-base mb-1"></i>
+          <span>Elements</span>
+        </button>
+        <button onclick="selectEditorDrawer('text')" data-drawer-btn="text" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-semibold hover:opacity-80 transition">
+          <i class="fa-solid fa-font text-base mb-1"></i>
+          <span>Text</span>
+        </button>
+        <button onclick="selectEditorDrawer('uploads')" data-drawer-btn="uploads" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-semibold hover:opacity-80 transition">
+          <i class="fa-solid fa-cloud-arrow-up text-base mb-1"></i>
+          <span>Uploads</span>
+        </button>
+        <button onclick="selectEditorDrawer('canvas')" data-drawer-btn="canvas" class="editor-rail-btn flex flex-col items-center justify-center w-14 h-14 rounded-2xl text-[11px] font-semibold hover:opacity-80 transition">
+          <i class="fa-solid fa-fill-drip text-base mb-1"></i>
+          <span>Backdrop</span>
+        </button>
+      </div>
+
+      <!-- Expandable Drawer Content Panel -->
+      <div id="editor-drawer-panel" class="w-full lg:w-80 h-64 lg:h-full overflow-y-auto p-4 theme-surface">
+        <!-- DRAWER 1: STOCK TEMPLATES -->
+        <div id="drawer-templates" class="editor-drawer-section space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">1,000+ Stock Logos</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-accent-soft">Click to Apply</span>
+          </div>
+          <input id="editor-template-search" type="text" placeholder="Filter templates..." onkeyup="renderEditorMiniTemplates()" class="w-full px-3 py-2 rounded-xl theme-subtle border theme-border text-xs focus:outline-none" />
+          <div id="editor-mini-templates-grid" class="grid grid-cols-2 gap-2.5 pt-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- DRAWER 2: AI LOGO CHAT SYSTEM -->
+        <div id="drawer-ai" class="editor-drawer-section hidden flex flex-col h-full">
+          <div class="flex items-center justify-between pb-2 border-b theme-border mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-xl theme-accent-bg flex items-center justify-center text-xs">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-xs">Greenaire AI Logo Chat</h3>
+                <p class="text-[10px] theme-text-secondary">Instant Vector Logo Synthesis</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div class="flex flex-wrap gap-1.5 mb-2.5">
+            <button onclick="sendQuickAiPrompt('Create a minimalist emerald leaf eco logo called Greenaire')" class="text-[10px] px-2.5 py-1 rounded-lg theme-subtle border theme-border hover:opacity-80 font-semibold">🌿 Eco Leaf</button>
+            <button onclick="sendQuickAiPrompt('Make a futuristic cyber AI hexagon logo called NovaAI')" class="text-[10px] px-2.5 py-1 rounded-lg theme-subtle border theme-border hover:opacity-80 font-semibold">⚡ Cyber Tech</button>
+            <button onclick="sendQuickAiPrompt('Design a luxury gold crown monogram logo called Aurelia')" class="text-[10px] px-2.5 py-1 rounded-lg theme-subtle border theme-border hover:opacity-80 font-semibold">👑 Luxury Gold</button>
+            <button onclick="sendQuickAiPrompt('Build a warm artisan coffee cup logo called RoastHaus')" class="text-[10px] px-2.5 py-1 rounded-lg theme-subtle border theme-border hover:opacity-80 font-semibold">☕ Artisan Cafe</button>
+          </div>
+
+          <!-- Chat History Box -->
+          <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 mb-3 min-h-[140px]">
+            <div class="p-3 rounded-2xl theme-subtle border theme-border text-xs leading-relaxed">
+              <span class="font-bold theme-accent-text block mb-0.5">Greenaire AI</span>
+              Hi! Tell me your brand name, industry, and vibe (e.g. <em>"Minimalist green leaf tech logo called Greenaire"</em>) and I’ll build an editable logo right on your canvas!
+            </div>
+          </div>
+
+          <!-- AI Chat Input Form -->
+          <form onsubmit="handleAiChatSubmit(event)" class="flex gap-1.5 mt-auto pt-2 border-t theme-border">
+            <input id="ai-chat-input" type="text" placeholder="Describe your logo idea..." class="flex-1 px-3 py-2 rounded-xl theme-subtle border theme-border text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="theme-accent-bg px-3.5 py-2 rounded-xl text-xs font-bold shadow hover:opacity-95">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- DRAWER 3: VECTOR ELEMENTS & ICONS -->
+        <div id="drawer-elements" class="editor-drawer-section hidden space-y-3">
+          <h3 class="font-extrabold text-sm">Vector Shapes & Icons</h3>
+          <p class="text-[11px] theme-text-secondary">Click any vector icon or badge to add it to your logo canvas.</p>
+          <div id="elements-library-grid" class="grid grid-cols-3 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- DRAWER 4: TYPOGRAPHY & TEXT -->
+        <div id="drawer-text" class="editor-drawer-section hidden space-y-3">
+          <h3 class="font-extrabold text-sm">Add Brand Typography</h3>
+          <button onclick="addTextLayer('GREENAIRE', 42, '800', 'Inter')" class="w-full p-3.5 rounded-2xl theme-subtle border theme-border text-left hover:opacity-85 transition">
+            <span class="text-xl font-black tracking-tight block">Add Brand Title</span>
+            <span class="text-[10px] theme-text-secondary">Bold 42px • Primary Wordmark</span>
+          </button>
+          <button onclick="addTextLayer('CREATIVE STUDIO', 16, '600', 'Space Grotesk')" class="w-full p-3 rounded-2xl theme-subtle border theme-border text-left hover:opacity-85 transition">
+            <span class="text-sm font-bold tracking-widest uppercase block">Add Tagline / Slogan</span>
+            <span class="text-[10px] theme-text-secondary">Medium 16px • Letter-spaced</span>
+          </button>
+          <button onclick="addTextLayer('EST. 2026', 13, '600', 'JetBrains Mono')" class="w-full p-3 rounded-2xl theme-subtle border theme-border text-left hover:opacity-85 transition">
+            <span class="text-xs font-mono font-bold block">Add Badge / Monogram Text</span>
+            <span class="text-[10px] theme-text-secondary">Mono 13px • Emblem Accent</span>
+          </button>
+        </div>
+
+        <!-- DRAWER 5: REAL FILE UPLOAD SYSTEM -->
+        <div id="drawer-uploads" class="editor-drawer-section hidden space-y-3">
+          <h3 class="font-extrabold text-sm">Upload Your Media</h3>
+          <label class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed theme-border theme-subtle hover:opacity-90 cursor-pointer transition text-center">
+            <i class="fa-solid fa-cloud-arrow-up text-2xl theme-accent-text mb-2"></i>
+            <span class="text-xs font-bold">Click to Upload PNG, JPG, SVG</span>
+            <span class="text-[10px] theme-text-secondary mt-0.5">Instant local browser processing</span>
+            <input type="file" accept="image/*,.svg" multiple onchange="handleUserFileUpload(event)" class="hidden" />
+          </label>
+
+          <div class="text-[11px] font-bold uppercase tracking-wider theme-text-secondary pt-2">Uploaded Assets</div>
+          <div id="uploaded-assets-grid" class="grid grid-cols-2 gap-2.5">
+            <div class="col-span-2 text-center py-6 text-xs theme-text-secondary theme-subtle rounded-2xl border theme-border">
+              No files uploaded yet. Upload your own icon or graphic above!
+            </div>
+          </div>
+        </div>
+
+        <!-- DRAWER 6: ARTBOARD BACKDROP (Transparent / Color / Gradient) -->
+        <div id="drawer-canvas" class="editor-drawer-section hidden space-y-3">
+          <h3 class="font-extrabold text-sm">Artboard Backdrop</h3>
+          <p class="text-[11px] theme-text-secondary">Keep transparent for PNG logos or choose a solid studio background.</p>
+          <button onclick="setArtboardBackground('transparent')" class="w-full py-2.5 px-3 rounded-xl border theme-border text-xs font-bold flex items-center justify-between checkerboard-artboard">
+            <span class="bg-white/90 text-slate-900 px-2 py-0.5 rounded">Transparent Grid</span>
+            <i class="fa-solid fa-check theme-accent-text"></i>
+          </button>
+          <div class="grid grid-cols-5 gap-2 pt-1">
+            <button onclick="setArtboardBackground('#ffffff')" class="h-9 rounded-xl border border-slate-300 bg-white shadow-sm" title="Pure White"></button>
+            <button onclick="setArtboardBackground('#0f172a')" class="h-9 rounded-xl border border-slate-700 bg-slate-900 shadow-sm" title="Deep Slate"></button>
+            <button onclick="setArtboardBackground('#ecfdf5')" class="h-9 rounded-xl border border-emerald-200 bg-emerald-50 shadow-sm" title="Soft Mint"></button>
+            <button onclick="setArtboardBackground('#fff7ed')" class="h-9 rounded-xl border border-orange-200 bg-orange-50 shadow-sm" title="Warm Cream"></button>
+            <button onclick="setArtboardBackground('#09090b')" class="h-9 rounded-xl border border-amber-500/40 bg-zinc-950 shadow-sm" title="Obsidian Black"></button>
+          </div>
+          <div class="pt-2">
+            <label class="block text-xs font-bold mb-1">Custom Artboard Color</label>
+            <input type="color" value="#ffffff" onchange="setArtboardBackground(this.value)" class="w-full h-10 rounded-xl cursor-pointer border theme-border" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Interactive Canvas Workspace + Bottom Dynamic Layer Timeline Bar -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Contextual Property Toolbar (Updates dynamically when an element is selected) -->
+      <div id="context-toolbar" class="min-h-[48px] px-4 py-1.5 theme-surface border-b theme-border flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="selected-item-controls" class="flex flex-wrap items-center gap-2">
+          <span class="theme-text-secondary font-medium">Click any element on the artboard to edit, drag, resize, or rotate</span>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="adjustZoom(-0.1)" class="p-1.5 rounded-lg theme-subtle hover:opacity-80" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+          <span id="zoom-level-label" class="font-bold w-11 text-center">100%</span>
+          <button onclick="adjustZoom(0.1)" class="p-1.5 rounded-lg theme-subtle hover:opacity-80" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </div>
+
+      <!-- Dynamic Interactive Workspace Stage (No Static Background) -->
+      <div id="canvas-stage-wrapper" onclick="deselectAllItems(event)" class="flex-1 dynamic-workspace-bg flex items-center justify-center p-4 sm:p-8 overflow-auto relative">
+        <!-- Responsive Artboard Container -->
+        <div id="logo-artboard" class="relative w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] rounded-2xl shadow-2xl border theme-border checkerboard-artboard transition-transform duration-150 overflow-hidden select-none" style="transform: scale(1);">
+          <!-- Center Alignment Crosshair Guides (Shown while dragging) -->
+          <div id="guide-v" class="hidden absolute top-0 bottom-0 left-1/2 w-[1px] bg-emerald-500/70 pointer-events-none z-40"></div>
+          <div id="guide-h" class="hidden absolute left-0 right-0 top-1/2 h-[1px] bg-emerald-500/70 pointer-events-none z-40"></div>
+
+          <!-- Dynamic Layers Mount Here -->
+          <div id="artboard-layers-container" class="w-full h-full relative"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Dynamic Layer & Timeline Strip (No Static Background — Live Element Track) -->
+      <div class="h-16 theme-surface border-t theme-border px-4 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider theme-accent-text flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i>
+            <span class="hidden sm:inline">Live Layers</span>
+          </span>
+        </div>
+
+        <!-- Horizontal Scrollable Layer Chips -->
+        <div id="timeline-layers-strip" class="flex-1 flex items-center gap-2 overflow-x-auto py-1">
+          <!-- Dynamically populated layer tracks -->
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="duplicateSelectedLayer()" class="px-2.5 py-1.5 rounded-xl theme-subtle border theme-border text-xs font-semibold hover:opacity-80" title="Duplicate Selected">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+          <button onclick="deleteSelectedLayer()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs font-semibold hover:bg-rose-500/20" title="Delete Selected">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT LOGIC
+  ====================================================================== -->
+  <script>
+    /* =====================================================================
+       1. STATE & CONFIGURATION
+    ====================================================================== */
+    const THEMES = [
+      { id: 'emerald', label: 'Emerald' },
+      { id: 'midnight', label: 'Midnight' },
+      { id: 'sunset', label: 'Sunset' },
+      { id: 'cobalt', label: 'Cobalt' },
+      { id: 'obsidian', label: 'Obsidian' }
+    ];
+    let currentThemeIndex = 0;
+
+    const CATEGORIES = [
+      'All', 'Eco & Nature', 'Tech & AI', 'Fashion & Beauty', 'Food & Cafe',
+      'Gaming & Esports', 'Finance', 'Minimalist', 'Monogram', 'Real Estate', 'Health', 'Education'
+    ];
+
+    // Curated Library of Crisp Vector SVG Symbols
+    const VECTOR_ICONS = [
+      { id: 'leaf-eco', name: 'Eco Leaf', paths: '<path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>' },
+      { id: 'hex-tech', name: 'Cyber Cube', paths: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>' },
+      { id: 'crown-lux', name: 'Royal Crown', paths: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>' },
+      { id: 'bolt-ai', name: 'Pulse Spark', paths: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+      { id: 'coffee-cup', name: 'Artisan Cup', paths: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>' },
+      { id: 'diamond-gem', name: 'Prism Gem', paths: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>' },
+      { id: 'shield-pro', name: 'Apex Shield', paths: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { id: 'compass-nav', name: 'North Star', paths: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
+      { id: 'flame-fire', name: 'Ignite Flame', paths: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
+      { id: 'infinity-loop', name: 'Infinity', paths: '<path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>' },
+      { id: 'home-arch', name: 'Modern Arch', paths: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+      { id: 'feather-art', name: 'Studio Quill', paths: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>' }
+    ];
+
+    const BRAND_WORDS_LEFT = ['Green', 'Nova', 'Aura', 'Verdant', 'Apex', 'Zenith', 'Lumina', 'Echo', 'Solis', 'Kinetix', 'Velo', 'Pulse', 'Terra', 'Onyx', 'Mint', 'Crest', 'Aether', 'Prism', 'Bramble', 'Cobalt'];
+    const BRAND_WORDS_RIGHT = ['aire', 'Labs', 'Studio', 'Craft', 'Flow', 'Nest', 'Core', 'Forge', 'Wave', 'Roast', 'Bloom', 'Shift', 'Peak', 'Grid', 'Sphere', 'Haus', 'Works', 'Pulse', 'Leaf', 'Mind'];
+    const TAGLINES = ['DESIGN & INNOVATION', 'PURE ORGANIC BRAND', 'NEXT-GEN STUDIO', 'EST. 2026', 'CRAFTED WITH PASSION', 'FUTURE FORWARD', 'SIGNATURE EDITION', 'GLOBAL VENTURES'];
+    const PALETTES = [
+      { primary: '#059669', secondary: '#0d9488', text: '#064e3b' },
+      { primary: '#7c3aed', secondary: '#06b6d4', text: '#1e1b4b' },
+      { primary: '#f97316', secondary: '#e11d48', text: '#431407' },
+      { primary: '#2563eb', secondary: '#f59e0b', text: '#172554' },
+      { primary: '#eab308', secondary: '#18181b', text: '#18181b' },
+      { primary: '#ec4899', secondary: '#8b5cf6', text: '#500724' },
+      { primary: '#10b981', secondary: '#3b82f6', text: '#065f46' }
+    ];
+    const FONTS = ['Inter', 'Space Grotesk', 'Montserrat', 'Playfair Display'];
+
+    // Generate 1,000 Unique Stock Logo Templates deterministically
+    const ALL_TEMPLATES = Array.from({ length: 1000 }, (_, i) => {
+      const cat = CATEGORIES[(i % (CATEGORIES.length - 1)) + 1];
+      const left = BRAND_WORDS_LEFT[i % BRAND_WORDS_LEFT.length];
+      const right = BRAND_WORDS_RIGHT[(i * 3 + Math.floor(i / 20)) % BRAND_WORDS_RIGHT.length];
+      const name = i === 0 ? 'Greenaire' : `${left}${right}`;
+      const tagline = TAGLINES[i % TAGLINES.length];
+      const icon = VECTOR_ICONS[i % VECTOR_ICONS.length];
+      const palette = PALETTES[i % PALETTES.length];
+      const font = FONTS[i % FONTS.length];
+      const layoutStyle = i % 3; // 0 = Icon Top + Text Bottom, 1 = Badge Circle + Monogram, 2 = Side-by-side Emblem
+      return {
+        id: `tpl-${i + 1}`,
+        index: i + 1,
+        name,
+        tagline,
+        category: cat,
+        icon,
+        palette,
+        font,
+        layoutStyle
+      };
+    });
+
+    // Homepage Catalog State
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let visibleTemplateCount = 24;
+
+    // Hero Carousel State
+    let currentHeroSlide = 0;
+    let heroInterval = null;
+
+    // Editor Canvas State
+    let canvasLayers = [];
+    let selectedLayerId = null;
+    let artboardBg = 'transparent';
+    let canvasZoom = 1;
+    let historyStack = [];
+    let redoStack = [];
+    let uploadedImages = [];
+
+    /* =====================================================================
+       2. INITIALIZATION & THEME SWITCHER (5 CATCHY THEMES)
+    ====================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      renderTemplatesGrid();
+      renderElementsLibrary();
+      renderEditorMiniTemplates();
+      startHeroCarousel();
+
+      // Load default starter logo into editor state
+      loadTemplateIntoEditor(ALL_TEMPLATES[0], false);
+    });
+
+    function setTheme(themeId) {
+      document.body.setAttribute('data-theme', themeId);
+      const idx = THEMES.findIndex(t => t.id === themeId);
+      if (idx !== -1) {
+        currentThemeIndex = idx;
+        document.getElementById('current-theme-label').textContent = THEMES[idx].label;
+      }
+
+      document.querySelectorAll('.theme-dot').forEach(btn => {
+        if (btn.dataset.themeBtn === themeId) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-emerald-500', 'scale-110');
+          btn.classList.remove('opacity-75');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-emerald-500', 'scale-110');
+          btn.classList.add('opacity-75');
+        }
+      });
+    }
+
+    function cycleNextTheme() {
+      currentThemeIndex = (currentThemeIndex + 1) % THEMES.length;
+      const next = THEMES[currentThemeIndex];
+      setTheme(next.id);
+      showToast(`Theme switched to ${next.label}`);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-2xl theme-surface border theme-border shadow-xl text-xs font-bold flex items-center gap-2.5 animate-bounce';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    /* =====================================================================
+       3. NAVIGATION & HERO AUTO-SLIDING CAROUSEL (5 IMAGES)
+    ====================================================================== */
+    function toggleMainSidebar() {
+      const sidebar = document.getElementById('main-sidebar');
+      if (sidebar) {
+        sidebar.classList.toggle('hidden');
+      }
+    }
+
+    function switchAppView(viewName) {
+      const homeView = document.getElementById('home-view');
+      const editorView = document.getElementById('editor-view');
+      const editorHeader = document.getElementById('editor-header-controls');
+      const navCreateBtn = document.getElementById('nav-create-btn');
+      const exportWrapper = document.getElementById('editor-export-wrapper');
+      const sidebarToggle = document.getElementById('sidebar-toggle-btn');
+
+      if (viewName === 'editor') {
+        homeView.classList.add('hidden');
+        editorView.classList.remove('hidden');
+        editorHeader.classList.remove('hidden');
+        editorHeader.classList.add('flex');
+        navCreateBtn.classList.add('hidden');
+        exportWrapper.classList.remove('hidden');
+        sidebarToggle.classList.add('hidden');
+      } else {
+        editorView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        editorHeader.classList.add('hidden');
+        editorHeader.classList.remove('flex');
+        navCreateBtn.classList.remove('hidden');
+        exportWrapper.classList.add('hidden');
+        sidebarToggle.classList.remove('hidden');
+      }
+    }
+
+    function scrollToHomeSection(sectionId) {
+      switchAppView('home');
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function openEditorWithBlank() {
+      switchAppView('editor');
+      selectEditorDrawer('templates');
+    }
+
+    function openEditorTab(drawerName) {
+      switchAppView('editor');
+      selectEditorDrawer(drawerName);
+    }
+
+    function startHeroCarousel() {
+      if (heroInterval) clearInterval(heroInterval);
+      heroInterval = setInterval(() => {
+        nextHeroSlide();
+      }, 4200);
+    }
+
+    function goToHeroSlide(index) {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('#hero-carousel-dots button');
+      if (!slides.length) return;
+
+      currentHeroSlide = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        if (i === currentHeroSlide) {
+          slide.classList.remove('opacity-0', 'scale-105', 'pointer-events-none');
+          slide.classList.add('opacity-100', 'scale-100');
+        } else {
+          slide.classList.remove('opacity-100', 'scale-100');
+          slide.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        }
+      });
+
+      dots.forEach((dot, i) => {
+        if (i === currentHeroSlide) {
+          dot.className = 'w-6 h-2 rounded-full bg-white transition-all';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-white/50 transition-all';
+        }
+      });
+    }
+
+    function nextHeroSlide() {
+      goToHeroSlide(currentHeroSlide + 1);
+    }
+
+    function prevHeroSlide() {
+      goToHeroSlide(currentHeroSlide - 1);
+    }
+
+    /* =====================================================================
+       4. 1,000+ STOCK TEMPLATES RENDERING & FILTERING
+    ====================================================================== */
+    function renderCategoryPills() {
+      const bar = document.getElementById('category-filter-bar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        return `
+          <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition border ${
+            isActive
+              ? 'theme-accent-bg border-transparent shadow-md'
+              : 'theme-surface theme-border hover:opacity-80'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      visibleTemplateCount = 24;
+      renderCategoryPills();
+      renderTemplatesGrid();
+    }
+
+    function quickFilterCategory(cat) {
+      selectCategory(cat);
+      scrollToHomeSection('templates-section');
+    }
+
+    function handleHeroSearch(e) {
+      searchQuery = e.target.value.trim().toLowerCase();
+      visibleTemplateCount = 24;
+      renderTemplatesGrid();
+      if (e.key === 'Enter') {
+        scrollToHomeSection('templates-section');
+      }
+    }
+
+    function triggerHeroSearch() {
+      const input = document.getElementById('hero-search-input');
+      searchQuery = input.value.trim().toLowerCase();
+      visibleTemplateCount = 24;
+      renderTemplatesGrid();
+      scrollToHomeSection('templates-section');
+    }
+
+    function getFilteredTemplates() {
+      return ALL_TEMPLATES.filter(tpl => {
+        const matchesCat = activeCategory === 'All' || tpl.category === activeCategory;
+        const matchesSearch =
+          !searchQuery ||
+          tpl.name.toLowerCase().includes(searchQuery) ||
+          tpl.category.toLowerCase().includes(searchQuery) ||
+          tpl.icon.name.toLowerCase().includes(searchQuery);
+        return matchesCat && matchesSearch;
+      });
+    }
+
+    function buildTemplatePreviewSVG(tpl) {
+      const { palette, icon, name, tagline, font, layoutStyle } = tpl;
+      if (layoutStyle === 1) {
+        return `
+          <svg viewBox="0 0 220 180" class="w-full h-full">
+            <circle cx="110" cy="70" r="36" fill="${palette.primary}18" stroke="${palette.primary}" stroke-width="2.5"/>
+            <g transform="translate(92, 52) scale(1.5)" fill="none" stroke="${palette.primary}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              ${icon.paths}
+            </g>
+            <text x="110" y="132" text-anchor="middle" fill="${palette.text}" font-family="${font}, sans-serif" font-weight="800" font-size="18">${name}</text>
+            <text x="110" y="150" text-anchor="middle" fill="${palette.secondary}" font-family="Inter, sans-serif" font-weight="600" font-size="7.5" letter-spacing="2">${tagline}</text>
+          </svg>
+        `;
+      } else if (layoutStyle === 2) {
+        return `
+          <svg viewBox="0 0 220 180" class="w-full h-full">
+            <rect x="30" y="56" width="44" height="44" rx="12" fill="${palette.primary}"/>
+            <g transform="translate(40, 66) scale(1)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              ${icon.paths}
+            </g>
+            <text x="84" y="81" text-anchor="start" fill="${palette.text}" font-family="${font}, sans-serif" font-weight="800" font-size="17">${name}</text>
+            <text x="84" y="96" text-anchor="start" fill="${palette.secondary}" font-family="Inter, sans-serif" font-weight="700" font-size="7" letter-spacing="1.5">${tagline}</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 220 180" class="w-full h-full">
+          <g transform="translate(90, 32) scale(1.65)" fill="none" stroke="${palette.primary}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            ${icon.paths}
+          </g>
+          <text x="110" y="114" text-anchor="middle" fill="${palette.text}" font-family="${font}, sans-serif" font-weight="800" font-size="19">${name}</text>
+          <line x1="75" y1="124" x2="145" y2="124" stroke="${palette.secondary}" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="110" y="140" text-anchor="middle" fill="${palette.secondary}" font-family="Inter, sans-serif" font-weight="600" font-size="7.5" letter-spacing="2">${tagline}</text>
+        </svg>
+      `;
+    }
+
+    function renderTemplatesGrid() {
+      const grid = document.getElementById('templates-grid');
+      const filtered = getFilteredTemplates();
+      const slice = filtered.slice(0, visibleTemplateCount);
+
+      document.getElementById('template-count-badge').textContent =
+        `Showing ${slice.length} of ${filtered.length.toLocaleString()} stock templates`;
+
+      const loadMoreBtn = document.getElementById('load-more-templates-btn');
+      if (slice.length >= filtered.length) {
+        loadMoreBtn.classList.add('hidden');
+      } else {
+        loadMoreBtn.classList.remove('hidden');
+      }
+
+      if (!slice.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center theme-surface rounded-3xl border theme-border">
+            <i class="fa-solid fa-magnifying-glass text-2xl theme-text-secondary mb-2"></i>
+            <p class="font-bold text-sm">No matching templates found</p>
+            <button onclick="selectCategory('All'); document.getElementById('hero-search-input').value=''; searchQuery=''; renderTemplatesGrid();" class="mt-3 px-4 py-2 rounded-xl theme-accent-bg text-xs font-bold">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = slice.map(tpl => `
+        <div onclick="loadTemplateIntoEditorById('${tpl.id}')" class="group relative rounded-2xl theme-surface border theme-border overflow-hidden cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col">
+          <div class="aspect-[11/9] bg-white flex items-center justify-center p-2 relative overflow-hidden">
+            ${buildTemplatePreviewSVG(tpl)}
+            <div class="absolute inset-0 bg-slate-900/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-3">
+              <span class="theme-accent-bg px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg transform scale-95 group-hover:scale-100 transition">
+                Customize Logo
+              </span>
+            </div>
+          </div>
+          <div class="p-2.5 border-t theme-border flex items-center justify-between gap-1">
+            <div class="truncate">
+              <div class="text-xs font-bold truncate">${tpl.name}</div>
+              <div class="text-[10px] theme-text-secondary truncate">${tpl.category}</div>
+            </div>
+            <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded theme-subtle shrink-0">#${tpl.index}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadMoreTemplates() {
+      visibleTemplateCount += 24;
+      renderTemplatesGrid();
+    }
+
+    /* =====================================================================
+       5. FAQ & GIVE SUGGESTIONS / FEATURE TIPS INTERACTIVITY
+    ====================================================================== */
+    function toggleFaq(index) {
+      const body = document.getElementById(`faq-body-${index}`);
+      const icon = document.getElementById(`faq-icon-${index}`);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      if (isHidden) {
+        icon.classList.add('rotate-180');
+      } else {
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    function submitSuggestionForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('suggestion-name').value.trim();
+      const category = document.getElementById('suggestion-category').value;
+      const text = document.getElementById('suggestion-text').value.trim();
+      if (!name || !text) return;
+
+      const list = document.getElementById('suggestions-list');
+      const card = document.createElement('div');
+      card.className = 'p-3 rounded-xl theme-subtle border theme-border flex items-start justify-between gap-3';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold">${escapeHTML(name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full theme-accent-soft font-bold">${escapeHTML(category)}</span>
+          </div>
+          <p class="text-xs theme-text-secondary mt-1">${escapeHTML(text)}</p>
+        </div>
+        <button onclick="upvoteSuggestion(this)" class="px-2.5 py-1 rounded-lg theme-surface border theme-border text-xs font-bold hover:opacity-80 shrink-0">
+          ▲ <span>1</span>
+        </button>
+      `;
+      list.prepend(card);
+      document.getElementById('suggestion-text').value = '';
+      showToast('Thank you! Your suggestion & tip was added.');
+    }
+
+    function upvoteSuggestion(btn) {
+      const span = btn.querySelector('span');
+      if (!btn.dataset.voted) {
+        span.textContent = parseInt(span.textContent, 10) + 1;
+        btn.dataset.voted = 'true';
+        btn.classList.add('theme-accent-soft');
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =====================================================================
+       6. CANVA-CLONE EDITOR DRAWERS, TEMPLATES, ELEMENTS & UPLOADS
+    ====================================================================== */
+    function selectEditorDrawer(drawerId) {
+      document.querySelectorAll('.editor-drawer-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`drawer-${drawerId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.editor-rail-btn').forEach(btn => {
+        if (btn.dataset.drawerBtn === drawerId) {
+          btn.classList.add('theme-accent-soft');
+        } else {
+          btn.classList.remove('theme-accent-soft');
+        }
+      });
+    }
+
+    function renderEditorMiniTemplates() {
+      const q = (document.getElementById('editor-template-search')?.value || '').toLowerCase();
+      const grid = document.getElementById('editor-mini-templates-grid');
+      const matches = ALL_TEMPLATES.filter(t =>
+        !q || t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)
+      ).slice(0, 30);
+
+      grid.innerHTML = matches.map(tpl => `
+        <div onclick="loadTemplateIntoEditorById('${tpl.id}')" class="rounded-xl border theme-border bg-white p-1.5 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition">
+          <div class="aspect-[11/9]">${buildTemplatePreviewSVG(tpl)}</div>
+          <div class="text-[10px] font-bold text-slate-800 truncate text-center mt-0.5">${tpl.name}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderElementsLibrary() {
+      const grid = document.getElementById('elements-library-grid');
+      grid.innerHTML = VECTOR_ICONS.map(icon => `
+        <button onclick="addVectorIconLayer('${icon.id}')" class="p-3 rounded-2xl theme-subtle border theme-border hover:opacity-85 flex flex-col items-center justify-center gap-1.5 transition" title="Add ${icon.name}">
+          <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            ${icon.paths}
+          </svg>
+          <span class="text-[10px] font-semibold truncate w-full text-center">${icon.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function loadTemplateIntoEditorById(tplId) {
+      const tpl = ALL_TEMPLATES.find(t => t.id === tplId);
+      if (!tpl) return;
+      switchAppView('editor');
+      loadTemplateIntoEditor(tpl, true);
+    }
+
+    function loadTemplateIntoEditor(tpl, notify = true) {
+      saveHistorySnapshot();
+      document.getElementById('project-title-input').value = `${tpl.name} Logo`;
+
+      canvasLayers = [
+        {
+          id: 'layer-icon-' + Date.now(),
+          type: 'icon',
+          name: tpl.icon.name,
+          iconId: tpl.icon.id,
+          paths: tpl.icon.paths,
+          x: 185,
+          y: 95,
+          width: 110,
+          height: 110,
+          rotation: 0,
+          color: tpl.palette.primary,
+          strokeWidth: 2.2
+        },
+        {
+          id: 'layer-title-' + (Date.now() + 1),
+          type: 'text',
+          name: tpl.name,
+          text: tpl.name,
+          x: 90,
+          y: 230,
+          width: 300,
+          height: 54,
+          rotation: 0,
+          fontSize: 40,
+          fontWeight: '800',
+          fontFamily: tpl.font,
+          color: tpl.palette.text,
+          letterSpacing: 0
+        },
+        {
+          id: 'layer-tag-' + (Date.now() + 2),
+          type: 'text',
+          name: 'Tagline',
+          text: tpl.tagline,
+          x: 115,
+          y: 292,
+          width: 250,
+          height: 28,
+          rotation: 0,
+          fontSize: 13,
+          fontWeight: '700',
+          fontFamily: 'Inter',
+          color: tpl.palette.secondary,
+          letterSpacing: 3
+        }
+      ];
+
+      selectedLayerId = canvasLayers[0].id;
+      renderArtboard();
+      if (notify) showToast(`Loaded "${tpl.name}" into editor`);
+    }
+
+    function addVectorIconLayer(iconId) {
+      const icon = VECTOR_ICONS.find(i => i.id === iconId);
+      if (!icon) return;
+      saveHistorySnapshot();
+      const newLayer = {
+        id: 'layer-icon-' + Date.now(),
+        type: 'icon',
+        name: icon.name,
+        iconId: icon.id,
+        paths: icon.paths,
+        x: 190,
+        y: 160,
+        width: 100,
+        height: 100,
+        rotation: 0,
+        color: '#059669',
+        strokeWidth: 2.2
+      };
+      canvasLayers.push(newLayer);
+      selectedLayerId = newLayer.id;
+      renderArtboard();
+    }
+
+    function addTextLayer(text, fontSize, fontWeight, fontFamily) {
+      saveHistorySnapshot();
+      const newLayer = {
+        id: 'layer-text-' + Date.now(),
+        type: 'text',
+        name: text.slice(0, 14),
+        text,
+        x: 110,
+        y: 210,
+        width: 260,
+        height: Math.max(36, fontSize + 16),
+        rotation: 0,
+        fontSize,
+        fontWeight,
+        fontFamily,
+        color: '#0f172a',
+        letterSpacing: fontSize < 20 ? 2 : 0
+      };
+      canvasLayers.push(newLayer);
+      selectedLayerId = newLayer.id;
+      renderArtboard();
+    }
+
+    /* =====================================================================
+       7. REAL FILE UPLOAD SYSTEM (PNG, JPG, SVG)
+    ====================================================================== */
+    function handleUserFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const dataUrl = e.target.result;
+          uploadedImages.unshift({
+            id: 'up-' + Date.now() + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            src: dataUrl
+          });
+          renderUploadedAssetsGrid();
+          addUploadedImageToCanvas(dataUrl, file.name);
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderUploadedAssetsGrid() {
+      const grid = document.getElementById('uploaded-assets-grid');
+      if (!uploadedImages.length) return;
+      grid.innerHTML = uploadedImages.map(item => `
+        <div onclick="addUploadedImageToCanvas('${item.src}', '${escapeHTML(item.name)}')" class="p-2 rounded-2xl theme-subtle border theme-border cursor-pointer hover:ring-2 hover:ring-emerald-500 transition flex flex-col items-center">
+          <img src="${item.src}" alt="${escapeHTML(item.name)}" class="w-full h-20 object-contain rounded-xl bg-white/80 p-1" />
+          <span class="text-[10px] font-semibold truncate w-full text-center mt-1">${escapeHTML(item.name)}</span>
+        </div>
+      `).join('');
+    }
+
+    function addUploadedImageToCanvas(src, name) {
+      saveHistorySnapshot();
+      const newLayer = {
+        id: 'layer-img-' + Date.now(),
+        type: 'image',
+        name: name.slice(0, 14),
+        src,
+        x: 165,
+        y: 140,
+        width: 150,
+        height: 150,
+        rotation: 0
+      };
+      canvasLayers.push(newLayer);
+      selectedLayerId = newLayer.id;
+      renderArtboard();
+      showToast(`Added "${name}" to canvas`);
+    }
+
+    /* =====================================================================
+       8. AI LOGO CHAT SYSTEM (Intelligent Natural-Language Synthesis)
+    ====================================================================== */
+    function sendQuickAiPrompt(promptText) {
+      document.getElementById('ai-chat-input').value = promptText;
+      handleAiChatSubmit(new Event('submit'));
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      appendAiChatBubble('user', prompt);
+      input.value = '';
+
+      // Parse brand name, style, color, and icon from prompt
+      const lower = prompt.toLowerCase();
+
+      // Extract brand name after "called" or "named" or fallback
+      let brandName = 'Greenaire';
+      const calledMatch = prompt.match(/(?:called|named|for)\s+["']?([A-Za-z0-9\s&-]{2,22})["']?/i);
+      if (calledMatch && calledMatch[1]) {
+        brandName = calledMatch[1].trim().replace(/[.!?]+$/, '');
+      } else {
+        const words = prompt.split(/\s+/).filter(w => w.length > 2 && !['create', 'make', 'design', 'logo', 'with', 'for', 'minimalist', 'modern', 'build'].includes(w.toLowerCase()));
+        if (words.length) {
+          brandName = words[words.length - 1].replace(/[^a-zA-Z0-9]/g, '');
+          brandName = brandName.charAt(0).toUpperCase() + brandName.slice(1);
+        }
+      }
+
+      // Match Icon
+      let chosenIcon = VECTOR_ICONS[0]; // default leaf
+      if (lower.includes('tech') || lower.includes('ai') || lower.includes('cyber') || lower.includes('cube')) chosenIcon = VECTOR_ICONS[1];
+      else if (lower.includes('crown') || lower.includes('luxury') || lower.includes('royal') || lower.includes('gold')) chosenIcon = VECTOR_ICONS[2];
+      else if (lower.includes('bolt') || lower.includes('fast') || lower.includes('spark') || lower.includes('energy')) chosenIcon = VECTOR_ICONS[3];
+      else if (lower.includes('coffee') || lower.includes('cafe') || lower.includes('roast') || lower.includes('tea')) chosenIcon = VECTOR_ICONS[4];
+      else if (lower.includes('gem') || lower.includes('diamond') || lower.includes('jewel')) chosenIcon = VECTOR_ICONS[5];
+      else if (lower.includes('shield') || lower.includes('security') || lower.includes('guard')) chosenIcon = VECTOR_ICONS[6];
+      else if (lower.includes('star') || lower.includes('compass') || lower.includes('travel')) chosenIcon = VECTOR_ICONS[7];
+      else if (lower.includes('fire') || lower.includes('flame') || lower.includes('gaming')) chosenIcon = VECTOR_ICONS[8];
+      else if (lower.includes('home') || lower.includes('real estate') || lower.includes('arch')) chosenIcon = VECTOR_ICONS[10];
+
+      // Match Palette
+      let primaryColor = '#059669';
+      let secondaryColor = '#0d9488';
+      let textColor = '#064e3b';
+      if (lower.includes('gold') || lower.includes('luxury')) {
+        primaryColor = '#eab308'; secondaryColor = '#b45309'; textColor = '#1c1917';
+      } else if (lower.includes('purple') || lower.includes('violet') || lower.includes('cyber') || lower.includes('neon')) {
+        primaryColor = '#7c3aed'; secondaryColor = '#06b6d4'; textColor = '#1e1b4b';
+      } else if (lower.includes('coral') || lower.includes('orange') || lower.includes('coffee') || lower.includes('warm')) {
+        primaryColor = '#ea580c'; secondaryColor = '#9a3412'; textColor = '#431407';
+      } else if (lower.includes('blue') || lower.includes('cobalt') || lower.includes('finance')) {
+        primaryColor = '#2563eb'; secondaryColor = '#1d4ed8'; textColor = '#0f172a';
+      }
+
+      const font = lower.includes('luxury') || lower.includes('serif') ? 'Playfair Display' : 'Space Grotesk';
+
+      // Build generated logo onto canvas
+      saveHistorySnapshot();
+      document.getElementById('project-title-input').value = `${brandName} AI Logo`;
+      canvasLayers = [
+        {
+          id: 'ai-icon-' + Date.now(),
+          type: 'icon',
+          name: chosenIcon.name,
+          iconId: chosenIcon.id,
+          paths: chosenIcon.paths,
+          x: 185,
+          y: 95,
+          width: 110,
+          height: 110,
+          rotation: 0,
+          color: primaryColor,
+          strokeWidth: 2.3
+        },
+        {
+          id: 'ai-title-' + (Date.now() + 1),
+          type: 'text',
+          name: brandName,
+          text: brandName,
+          x: 80,
+          y: 228,
+          width: 320,
+          height: 56,
+          rotation: 0,
+          fontSize: 42,
+          fontWeight: '800',
+          fontFamily: font,
+          color: textColor,
+          letterSpacing: 0
+        },
+        {
+          id: 'ai-sub-' + (Date.now() + 2),
+          type: 'text',
+          name: 'AI Tagline',
+          text: 'SIGNATURE BRAND IDENTITY',
+          x: 115,
+          y: 292,
+          width: 250,
+          height: 28,
+          rotation: 0,
+          fontSize: 12,
+          fontWeight: '700',
+          fontFamily: 'Inter',
+          color: secondaryColor,
+          letterSpacing: 3
+        }
+      ];
+      selectedLayerId = canvasLayers[0].id;
+      renderArtboard();
+
+      setTimeout(() => {
+        appendAiChatBubble(
+          'ai',
+          `Done! I crafted a custom <strong>${chosenIcon.name}</strong> emblem for <strong>${escapeHTML(brandName)}</strong> and placed all editable vector & text layers on your canvas. Drag any element or refine colors anytime!`
+        );
+      }, 280);
+    }
+
+    function appendAiChatBubble(sender, htmlContent) {
+      const box = document.getElementById('ai-chat-messages');
+      const div = document.createElement('div');
+      if (sender === 'user') {
+        div.className = 'p-2.5 rounded-2xl theme-accent-bg text-xs ml-6 shadow-sm';
+        div.textContent = htmlContent;
+      } else {
+        div.className = 'p-3 rounded-2xl theme-subtle border theme-border text-xs mr-4 leading-relaxed';
+        div.innerHTML = `<span class="font-bold theme-accent-text block mb-0.5">Greenaire AI</span>${htmlContent}`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    /* =====================================================================
+       9. DRAG, DROP, RESIZE, ROTATE & LIVE LAYER TIMELINE ENGINE
+    ====================================================================== */
+    function renderArtboard() {
+      const container = document.getElementById('artboard-layers-container');
+      container.innerHTML = canvasLayers.map(layer => {
+        const isSelected = layer.id === selectedLayerId;
+        let innerHTML = '';
+
+        if (layer.type === 'icon') {
+          innerHTML = `
+            <svg viewBox="0 0 24 24" class="w-full h-full pointer-events-none" fill="none" stroke="${layer.color}" stroke-width="${layer.strokeWidth || 2.2}" stroke-linecap="round" stroke-linejoin="round">
+              ${layer.paths}
+            </svg>
+          `;
+        } else if (layer.type === 'text') {
+          innerHTML = `
+            <div ondblclick="enableInlineTextEdit('${layer.id}')" style="font-family: '${layer.fontFamily}', sans-serif; font-size: ${layer.fontSize}px; font-weight: ${layer.fontWeight}; color: ${layer.color}; letter-spacing: ${layer.letterSpacing || 0}px; line-height: 1.15;" class="w-full h-full flex items-center justify-center text-center whitespace-nowrap px-1">
+              ${escapeHTML(layer.text)}
+            </div>
+          `;
+        } else if (layer.type === 'image') {
+          innerHTML = `
+            <img src="${layer.src}" alt="${escapeHTML(layer.name)}" class="w-full h-full object-contain pointer-events-none" />
+          `;
+        }
+
+        const handles = isSelected ? `
+          <div onmousedown="startRotateLayer(event, '${layer.id}')" ontouchstart="startRotateLayer(event, '${layer.id}')" class="rotate-handle" title="Rotate">
+            <i class="fa-solid fa-rotate"></i>
+          </div>
+          <div onmousedown="startResizeLayer(event, '${layer.id}', 'nw')" class="resize-handle -top-1.5 -left-1.5 cursor-nwse-resize"></div>
+          <div onmousedown="startResizeLayer(event, '${layer.id}', 'ne')" class="resize-handle -top-1.5 -right-1.5 cursor-nesw-resize"></div>
+          <div onmousedown="startResizeLayer(event, '${layer.id}', 'sw')" class="resize-handle -bottom-1.5 -left-1.5 cursor-nesw-resize"></div>
+          <div onmousedown="startResizeLayer(event, '${layer.id}', 'se')" class="resize-handle -bottom-1.5 -right-1.5 cursor-nwse-resize"></div>
+        ` : '';
+
+        return `
+          <div
+            id="${layer.id}"
+            onmousedown="startDragLayer(event, '${layer.id}')"
+            ontouchstart="startDragLayer(event, '${layer.id}')"
+            style="left: ${layer.x}px; top: ${layer.y}px; width: ${layer.width}px; height: ${layer.height}px; transform: rotate(${layer.rotation || 0}deg);"
+            class="absolute cursor-move flex items-center justify-center ${isSelected ? 'canvas-item-selected z-20' : 'z-10'}"
+          >
+            ${innerHTML}
+            ${handles}
+          </div>
+        `;
+      }).join('');
+
+      renderContextToolbar();
+      renderTimelineLayersStrip();
+    }
+
+    function deselectAllItems(e) {
+      if (e.target.id === 'canvas-stage-wrapper' || e.target.id === 'logo-artboard' || e.target.id === 'artboard-layers-container') {
+        selectedLayerId = null;
+        renderArtboard();
+      }
+    }
+
+    function selectLayerById(id) {
+      selectedLayerId = id;
+      renderArtboard();
+    }
+
+    // Drag Layer Implementation
+    function startDragLayer(e, layerId) {
+      if (e.target.classList.contains('resize-handle') || e.target.closest('.rotate-handle')) return;
+      e.stopPropagation();
+      selectedLayerId = layerId;
+      renderArtboard();
+
+      const layer = canvasLayers.find(l => l.id === layerId);
+      if (!layer) return;
+
+      saveHistorySnapshot();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const startX = clientX;
+      const startY = clientY;
+      const origX = layer.x;
+      const origY = layer.y;
+
+      const guideV = document.getElementById('guide-v');
+      const guideH = document.getElementById('guide-h');
+
+      function onMove(ev) {
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        let nextX = origX + (cx - startX) / canvasZoom;
+        let nextY = origY + (cy - startY) / canvasZoom;
+
+        // Magnetic center snap (Artboard is 480x480)
+        const artboardEl = document.getElementById('logo-artboard');
+        const boardW = artboardEl.offsetWidth;
+        const boardH = artboardEl.offsetHeight;
+        const centerX = boardW / 2 - layer.width / 2;
+        const centerY = boardH / 2 - layer.height / 2;
+
+        if (Math.abs(nextX - centerX) < 7) {
+          nextX = centerX;
+          guideV.classList.remove('hidden');
+        } else {
+          guideV.classList.add('hidden');
+        }
+
+        if (Math.abs(nextY - centerY) < 7) {
+          nextY = centerY;
+          guideH.classList.remove('hidden');
+        } else {
+          guideH.classList.add('hidden');
+        }
+
+        layer.x = Math.round(nextX);
+        layer.y = Math.round(nextY);
+        const domEl = document.getElementById(layer.id);
+        if (domEl) {
+          domEl.style.left = layer.x + 'px';
+          domEl.style.top = layer.y + 'px';
+        }
+      }
+
+      function onEnd() {
+        guideV.classList.add('hidden');
+        guideH.classList.add('hidden');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onEnd);
+      }
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    // Resize Layer Implementation
+    function startResizeLayer(e, layerId, corner) {
+      e.stopPropagation();
+      e.preventDefault();
+      const layer = canvasLayers.find(l => l.id === layerId);
+      if (!layer) return;
+
+      saveHistorySnapshot();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origW = layer.width;
+      const origH = layer.height;
+      const origX = layer.x;
+      const origY = layer.y;
+      const origFont = layer.fontSize || 32;
+
+      function onMove(ev) {
+        const dx = (ev.clientX - startX) / canvasZoom;
+        const dy = (ev.clientY - startY) / canvasZoom;
+        let newW = origW;
+        let newH = origH;
+
+        if (corner.includes('e')) newW = Math.max(28, origW + dx);
+        if (corner.includes('s')) newH = Math.max(24, origH + dy);
+        if (corner.includes('w')) {
+          newW = Math.max(28, origW - dx);
+          layer.x = origX + (origW - newW);
+        }
+        if (corner.includes('n')) {
+          newH = Math.max(24, origH - dy);
+          layer.y = origY + (origH - newH);
+        }
+
+        layer.width = Math.round(newW);
+        layer.height = Math.round(newH);
+        if (layer.type === 'text') {
+          layer.fontSize = Math.max(10, Math.round(origFont * (newW / origW)));
+        }
+        renderArtboard();
+      }
+
+      function onEnd() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+      }
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    // Rotate Layer Implementation
+    function startRotateLayer(e, layerId) {
+      e.stopPropagation();
+      e.preventDefault();
+      const layer = canvasLayers.find(l => l.id === layerId);
+      const domEl = document.getElementById(layerId);
+      if (!layer || !domEl) return;
+
+      saveHistorySnapshot();
+      const rect = domEl.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      function onMove(ev) {
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const angle = Math.atan2(cy - centerY, cx - centerX) * (180 / Math.PI) + 90;
+        layer.rotation = Math.round(angle);
+        domEl.style.transform = `rotate(${layer.rotation}deg)`;
+      }
+
+      function onEnd() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onEnd);
+      }
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      window.addEventListener('touchmove', onMove);
+      window.addEventListener('touchend', onEnd);
+    }
+
+    function enableInlineTextEdit(layerId) {
+      const layer = canvasLayers.find(l => l.id === layerId);
+      if (!layer || layer.type !== 'text') return;
+      const inputEl = document.getElementById('ctx-text-input');
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    // Dynamic Contextual Toolbar
+    function renderContextToolbar() {
+      const box = document.getElementById('selected-item-controls');
+      const layer = canvasLayers.find(l => l.id === selectedLayerId);
+
+      if (!layer) {
+        box.innerHTML = `<span class="theme-text-secondary font-medium">Click any logo element to customize color, font, size, or position</span>`;
+        return;
+      }
+
+      if (layer.type === 'text') {
+        box.innerHTML = `
+          <input id="ctx-text-input" type="text" value="${escapeHTML(layer.text)}" oninput="updateSelectedLayerProp('text', this.value)" class="px-2.5 py-1 rounded-lg theme-subtle border theme-border font-bold text-xs w-36" />
+          <select onchange="updateSelectedLayerProp('fontFamily', this.value)" class="px-2 py-1 rounded-lg theme-subtle border theme-border text-xs font-semibold">
+            ${FONTS.map(f => `<option value="${f}" ${layer.fontFamily === f ? 'selected' : ''}>${f}</option>`).join('')}
+          </select>
+          <input type="number" min="10" max="120" value="${layer.fontSize}" onchange="updateSelectedLayerProp('fontSize', parseInt(this.value,10))" class="w-14 px-2 py-1 rounded-lg theme-subtle border theme-border text-xs font-bold" title="Font Size" />
+          <input type="color" value="${layer.color}" oninput="updateSelectedLayerProp('color', this.value)" class="w-7 h-7 rounded-lg cursor-pointer border theme-border" title="Text Color" />
+          <button onclick="moveLayerOrder(1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Bring Forward"><i class="fa-solid fa-arrow-up"></i></button>
+          <button onclick="moveLayerOrder(-1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Send Backward"><i class="fa-solid fa-arrow-down"></i></button>
+        `;
+      } else if (layer.type === 'icon') {
+        box.innerHTML = `
+          <span class="font-bold px-2 py-1 rounded-lg theme-accent-soft">${layer.name}</span>
+          <label class="flex items-center gap-1.5 font-semibold">
+            <span>Color:</span>
+            <input type="color" value="${layer.color}" oninput="updateSelectedLayerProp('color', this.value)" class="w-7 h-7 rounded-lg cursor-pointer border theme-border" />
+          </label>
+          <label class="flex items-center gap-1.5 font-semibold">
+            <span>Stroke:</span>
+            <input type="range" min="1" max="4" step="0.2" value="${layer.strokeWidth || 2.2}" oninput="updateSelectedLayerProp('strokeWidth', parseFloat(this.value))" class="w-20" />
+          </label>
+          <button onclick="moveLayerOrder(1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Bring Forward"><i class="fa-solid fa-arrow-up"></i></button>
+          <button onclick="moveLayerOrder(-1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Send Backward"><i class="fa-solid fa-arrow-down"></i></button>
+        `;
+      } else {
+        box.innerHTML = `
+          <span class="font-bold px-2 py-1 rounded-lg theme-accent-soft">Uploaded Image: ${escapeHTML(layer.name)}</span>
+          <button onclick="moveLayerOrder(1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Bring Forward"><i class="fa-solid fa-arrow-up"></i></button>
+          <button onclick="moveLayerOrder(-1)" class="px-2 py-1 rounded-lg theme-subtle hover:opacity-80" title="Send Backward"><i class="fa-solid fa-arrow-down"></i></button>
+        `;
+      }
+    }
+
+    function updateSelectedLayerProp(prop, val) {
+      const layer = canvasLayers.find(l => l.id === selectedLayerId);
+      if (!layer) return;
+      layer[prop] = val;
+      if (prop === 'text') layer.name = val.slice(0, 14) || 'Text';
+      renderArtboard();
+    }
+
+    // Bottom Dynamic Layer Timeline Strip
+    function renderTimelineLayersStrip() {
+      const strip = document.getElementById('timeline-layers-strip');
+      if (!canvasLayers.length) {
+        strip.innerHTML = `<span class="text-xs theme-text-secondary">No active layers — add an icon, text, or AI logo</span>`;
+        return;
+      }
+
+      strip.innerHTML = canvasLayers.map((layer, idx) => {
+        const active = layer.id === selectedLayerId;
+        const iconClass = layer.type === 'icon' ? 'fa-shapes' : layer.type === 'text' ? 'fa-font' : 'fa-image';
+        return `
+          <button onclick="selectLayerById('${layer.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 border transition ${
+            active ? 'theme-accent-bg border-transparent shadow-sm' : 'theme-subtle theme-border hover:opacity-85'
+          }">
+            <span class="text-[10px] opacity-75">L${idx + 1}</span>
+            <i class="fa-solid ${iconClass} text-[11px]"></i>
+            <span class="max-w-[110px] truncate">${escapeHTML(layer.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function moveLayerOrder(dir) {
+      const idx = canvasLayers.findIndex(l => l.id === selectedLayerId);
+      if (idx === -1) return;
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= canvasLayers.length) return;
+      saveHistorySnapshot();
+      const [item] = canvasLayers.splice(idx, 1);
+      canvasLayers.splice(targetIdx, 0, item);
+      renderArtboard();
+    }
+
+    function duplicateSelectedLayer() {
+      const layer = canvasLayers.find(l => l.id === selectedLayerId);
+      if (!layer) return;
+      saveHistorySnapshot();
+      const clone = JSON.parse(JSON.stringify(layer));
+      clone.id = 'layer-copy-' + Date.now();
+      clone.x += 20;
+      clone.y += 20;
+      canvasLayers.push(clone);
+      selectedLayerId = clone.id;
+      renderArtboard();
+    }
+
+    function deleteSelectedLayer() {
+      if (!selectedLayerId) return;
+      saveHistorySnapshot();
+      canvasLayers = canvasLayers.filter(l => l.id !== selectedLayerId);
+      selectedLayerId = canvasLayers.length ? canvasLayers[canvasLayers.length - 1].id : null;
+      renderArtboard();
+    }
+
+    function setArtboardBackground(bg) {
+      artboardBg = bg;
+      const artboard = document.getElementById('logo-artboard');
+      if (bg === 'transparent') {
+        artboard.style.backgroundColor = '';
+        artboard.classList.add('checkerboard-artboard');
+      } else {
+        artboard.classList.remove('checkerboard-artboard');
+        artboard.style.backgroundColor = bg;
+      }
+    }
+
+    function adjustZoom(delta) {
+      canvasZoom = Math.min(1.5, Math.max(0.6, +(canvasZoom + delta).toFixed(1)));
+      document.getElementById('logo-artboard').style.transform = `scale(${canvasZoom})`;
+      document.getElementById('zoom-level-label').textContent = `${Math.round(canvasZoom * 100)}%`;
+    }
+
+    function saveHistorySnapshot() {
+      historyStack.push(JSON.stringify(canvasLayers));
+      if (historyStack.length > 25) historyStack.shift();
+      redoStack = [];
+    }
+
+    function undoCanvas() {
+      if (!historyStack.length) return;
+      redoStack.push(JSON.stringify(canvasLayers));
+      canvasLayers = JSON.parse(historyStack.pop());
+      renderArtboard();
+    }
+
+    function redoCanvas() {
+      if (!redoStack.length) return;
+      historyStack.push(JSON.stringify(canvasLayers));
+      canvasLayers = JSON.parse(redoStack.pop());
+      renderArtboard();
+    }
+
+    function toggleExportMenu() {
+      document.getElementById('export-dropdown').classList.toggle('hidden');
+    }
+
+    /* =====================================================================
+       10. MULTI-FORMAT EXPORT ENGINE (PNG, JPEG, PDF, TEXT/SVG, JSON)
+    ====================================================================== */
+    async function exportLogo(format) {
+      document.getElementById('export-dropdown').classList.add('hidden');
+      const rawTitle = document.getElementById('project-title-input').value.trim() || 'greenaire-logo';
+      const safeFileName = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+      // 1. JSON Project File Export
+      if (format === 'json') {
+        const projectData = {
+          app: 'Greenaire Logo Studio',
+          version: '1.0',
+          title: rawTitle,
+          exportedAt: new Date().toISOString(),
+          artboardBackground: artboardBg,
+          layers: canvasLayers
+        };
+        triggerBlobDownload(
+          new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' }),
+          `${safeFileName}.json`
+        );
+        showToast(`Exported ${safeFileName}.json`);
+        return;
+      }
+
+      // 2. Text & SVG Markup (.txt) Export
+      if (format === 'text') {
+        const svgString = generateCompositeSVGString(960, 960, false);
+        const textReport = [
+          `==================================================`,
+          `GREENAIRE LOGO STUDIO — BRAND & SVG SPECIFICATION`,
+          `Project: ${rawTitle}`,
+          `Exported: ${new Date().toLocaleString()}`,
+          `Artboard Background: ${artboardBg}`,
+          `==================================================`,
+          ``,
+          `LAYERS SUMMARY (${canvasLayers.length}):`,
+          ...canvasLayers.map((l, i) => `  ${i + 1}. [${l.type.toUpperCase()}] ${l.name} — Pos(${l.x}, ${l.y}) Size(${l.width}x${l.height}) Color(${l.color || 'N/A'})`),
+          ``,
+          `SCALABLE VECTOR GRAPHICS (SVG) MARKUP:`,
+          svgString
+        ].join('\n');
+
+        triggerBlobDownload(
+          new Blob([textReport], { type: 'text/plain;charset=utf-8' }),
+          `${safeFileName}.txt`
+        );
+        showToast(`Exported ${safeFileName}.txt`);
+        return;
+      }
+
+      // 3. Rasterize to High-Res Canvas for PNG, JPEG, and PDF
+      const isJpeg = format === 'jpeg';
+      const svgMarkup = generateCompositeSVGString(960, 960, isJpeg);
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 960;
+        exportCanvas.height = 960;
+        const ctx = exportCanvas.getContext('2d');
+
+        if (isJpeg || format === 'pdf') {
+          ctx.fillStyle = artboardBg !== 'transparent' ? artboardBg : '#ffffff';
+          ctx.fillRect(0, 0, 960, 960);
+        }
+        ctx.drawImage(img, 0, 0, 960, 960);
+        URL.revokeObjectURL(url);
+
+        if (format === 'png') {
+          exportCanvas.toBlob(blob => {
+            triggerBlobDownload(blob, `${safeFileName}.png`);
+            showToast(`Exported HD Transparent PNG!`);
+          }, 'image/png');
+        } else if (format === 'jpeg') {
+          exportCanvas.toBlob(blob => {
+            triggerBlobDownload(blob, `${safeFileName}.jpg`);
+            showToast(`Exported High-Res JPEG!`);
+          }, 'image/jpeg', 0.95);
+        } else if (format === 'pdf') {
+          const imgData = exportCanvas.toDataURL('image/png');
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          pdf.setFontSize(18);
+          pdf.text(rawTitle, 20, 22);
+          pdf.setFontSize(10);
+          pdf.setTextColor(100);
+          pdf.text('Generated by Greenaire AI Logo Maker & Brand Studio', 20, 29);
+          pdf.addImage(imgData, 'PNG', 30, 42, 150, 150);
+          pdf.save(`${safeFileName}.pdf`);
+          showToast(`Exported Print-Ready PDF!`);
+        }
+      };
+      img.src = url;
+    }
+
+    function generateCompositeSVGString(targetW, targetH, forceOpaqueBg) {
+      const artboardEl = document.getElementById('logo-artboard');
+      const baseW = artboardEl ? artboardEl.offsetWidth || 480 : 480;
+      const scale = targetW / baseW;
+
+      const bgRect = (forceOpaqueBg || artboardBg !== 'transparent')
+        ? `<rect width="${targetW}" height="${targetH}" fill="${artboardBg !== 'transparent' ? artboardBg : '#ffffff'}" />`
+        : '';
+
+      const layerElements = canvasLayers.map(layer => {
+        const x = layer.x * scale;
+        const y = layer.y * scale;
+        const w = layer.width * scale;
+        const h = layer.height * scale;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const rot = layer.rotation || 0;
+
+        if (layer.type === 'icon') {
+          const sx = w / 24;
+          const sy = h / 24;
+          return `
+            <g transform="rotate(${rot} ${cx} ${cy}) translate(${x} ${y}) scale(${sx} ${sy})" fill="none" stroke="${layer.color}" stroke-width="${layer.strokeWidth || 2.2}" stroke-linecap="round" stroke-linejoin="round">
+              ${layer.paths}
+            </g>
+          `;
+        } else if (layer.type === 'text') {
+          const fs = (layer.fontSize || 32) * scale;
+          const ls = (layer.letterSpacing || 0) * scale;
+          return `
+            <text x="${cx}" y="${cy + fs * 0.35}" transform="rotate(${rot} ${cx} ${cy})" text-anchor="middle" fill="${layer.color}" font-family="${layer.fontFamily}, sans-serif" font-weight="${layer.fontWeight}" font-size="${fs}" letter-spacing="${ls}">
+              ${escapeHTML(layer.text)}
+            </text>
+          `;
+        } else if (layer.type === 'image') {
+          return `
+            <image href="${layer.src}" x="${x}" y="${y}" width="${w}" height="${h}" transform="rotate(${rot} ${cx} ${cy})" preserveAspectRatio="xMidYMid meet" />
+          `;
+        }
+        return '';
+      }).join('\n');
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${targetW}" height="${targetH}" viewBox="0 0 ${targetW} ${targetH}">${bgRect}${layerElements}</svg>`;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    }
+  </script>
+</body>
+</html>
